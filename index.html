@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Insurance Denial Revenue Calculator | Practice Edge</title>
+  <meta name="description" content="Find out exactly how much claim denials are costing your dental practice — and what you'd recover with automation.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --blue-900: #0d2340;
+      --blue-800: #1a3a5c;
+      --blue-700: #1e4d8c;
+      --blue-600: #2563eb;
+      --blue-500: #3b82f6;
+      --blue-100: #dbeafe;
+      --blue-50:  #eff6ff;
+      --green-500: #22c55e;
+      --green-600: #16a34a;
+      --red-500: #ef4444;
+      --red-100: #fee2e2;
+      --gray-900: #111827;
+      --gray-700: #374151;
+      --gray-500: #6b7280;
+      --gray-300: #d1d5db;
+      --gray-200: #e5e7eb;
+      --gray-100: #f3f4f6;
+      --white: #ffffff;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,.08);
+      --shadow-md: 0 4px 16px rgba(0,0,0,.10);
+      --shadow-lg: 0 12px 40px rgba(0,0,0,.14);
+      --radius: 12px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      background: var(--gray-100);
+      color: var(--gray-900);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* ── HERO HEADER ── */
+    .hero {
+      background: linear-gradient(135deg, var(--blue-900) 0%, var(--blue-700) 100%);
+      color: var(--white);
+      padding: 56px 20px 64px;
+      text-align: center;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(255,255,255,.15);
+      border: 1px solid rgba(255,255,255,.25);
+      border-radius: 999px;
+      padding: 4px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+    .hero h1 {
+      font-size: clamp(28px, 5vw, 46px);
+      font-weight: 800;
+      line-height: 1.15;
+      max-width: 760px;
+      margin: 0 auto 16px;
+    }
+    .hero h1 span { color: #60a5fa; }
+    .hero p {
+      font-size: clamp(15px, 2vw, 18px);
+      color: rgba(255,255,255,.8);
+      max-width: 580px;
+      margin: 0 auto 24px;
+    }
+    .stat-row {
+      display: flex;
+      justify-content: center;
+      gap: 40px;
+      flex-wrap: wrap;
+      margin-top: 32px;
+    }
+    .stat { text-align: center; }
+    .stat-num { font-size: 28px; font-weight: 800; color: #60a5fa; }
+    .stat-label { font-size: 12px; color: rgba(255,255,255,.65); margin-top: 2px; }
+
+    /* ── MAIN LAYOUT ── */
+    .container {
+      max-width: 960px;
+      margin: -32px auto 60px;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+    @media (max-width: 700px) {
+      .container { grid-template-columns: 1fr; margin-top: -20px; }
+    }
+
+    /* ── CARDS ── */
+    .card {
+      background: var(--white);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-md);
+      padding: 28px;
+    }
+    .card-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--blue-900);
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-title .icon {
+      width: 28px; height: 28px;
+      background: var(--blue-50);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px;
+    }
+
+    /* ── INPUTS ── */
+    .field { margin-bottom: 18px; }
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--gray-700);
+      margin-bottom: 6px;
+    }
+    .field .hint {
+      font-size: 11px;
+      color: var(--gray-500);
+      margin-top: 4px;
+    }
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .input-prefix, .input-suffix {
+      position: absolute;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--gray-500);
+      pointer-events: none;
+    }
+    .input-prefix { left: 12px; }
+    .input-suffix { right: 12px; }
+    input[type="number"] {
+      width: 100%;
+      padding: 10px 36px 10px 12px;
+      border: 1.5px solid var(--gray-300);
+      border-radius: 8px;
+      font-size: 15px;
+      font-family: inherit;
+      color: var(--gray-900);
+      transition: border-color .2s, box-shadow .2s;
+      appearance: none;
+      -moz-appearance: textfield;
+    }
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
+    input[type="number"]:focus {
+      outline: none;
+      border-color: var(--blue-500);
+      box-shadow: 0 0 0 3px rgba(59,130,246,.15);
+    }
+    .has-prefix input { padding-left: 28px; }
+    .has-suffix input { padding-right: 36px; }
+
+    /* range slider for denial rate */
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    input[type="range"] {
+      flex: 1;
+      -webkit-appearance: none;
+      height: 6px;
+      border-radius: 3px;
+      background: var(--gray-200);
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      background: var(--blue-600);
+      cursor: pointer;
+      box-shadow: 0 1px 4px rgba(0,0,0,.2);
+    }
+    .range-value {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--blue-700);
+      min-width: 44px;
+      text-align: right;
+    }
+
+    /* ── RESULTS CARD ── */
+    .results-card { position: sticky; top: 20px; }
+
+    .metric {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--gray-200);
+    }
+    .metric:last-of-type { border-bottom: none; }
+    .metric-label {
+      font-size: 13px;
+      color: var(--gray-700);
+      font-weight: 500;
+    }
+    .metric-value {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--gray-900);
+    }
+    .metric-value.red { color: var(--red-500); }
+    .metric-value.green { color: var(--green-500); }
+
+    .total-impact {
+      background: var(--red-100);
+      border-radius: 10px;
+      padding: 16px;
+      margin: 16px 0;
+      text-align: center;
+    }
+    .total-impact .label {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: var(--red-500);
+      margin-bottom: 4px;
+    }
+    .total-impact .amount {
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--red-500);
+      line-height: 1;
+    }
+    .total-impact .sublabel {
+      font-size: 12px;
+      color: #b91c1c;
+      margin-top: 4px;
+    }
+
+    .recovery-box {
+      background: linear-gradient(135deg, #dcfce7, #bbf7d0);
+      border: 1px solid #86efac;
+      border-radius: 10px;
+      padding: 16px;
+      margin: 0 0 20px;
+      text-align: center;
+    }
+    .recovery-box .label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--green-600);
+      margin-bottom: 4px;
+    }
+    .recovery-box .amount {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--green-600);
+    }
+    .recovery-box .sublabel {
+      font-size: 12px;
+      color: #15803d;
+      margin-top: 2px;
+    }
+
+    /* ── EMAIL GATE ── */
+    .gate-section {
+      background: linear-gradient(135deg, var(--blue-900), var(--blue-700));
+      border-radius: 10px;
+      padding: 20px;
+      color: var(--white);
+      text-align: center;
+    }
+    .gate-section h3 {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .gate-section p {
+      font-size: 12px;
+      color: rgba(255,255,255,.75);
+      margin-bottom: 14px;
+    }
+    .gate-section input[type="email"] {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: none;
+      font-size: 14px;
+      font-family: inherit;
+      margin-bottom: 10px;
+    }
+    .gate-section input[type="email"]:focus { outline: 2px solid #60a5fa; }
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      border: none;
+      font-size: 14px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: transform .15s, box-shadow .15s;
+    }
+    .btn:hover { transform: translateY(-1px); box-shadow: var(--shadow-md); }
+    .btn:active { transform: translateY(0); }
+    .btn-white {
+      background: var(--white);
+      color: var(--blue-900);
+    }
+    .btn-success {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: var(--green-500);
+      color: var(--white);
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      width: 100%;
+      text-decoration: none;
+    }
+    .btn-success.visible { display: flex; }
+
+    /* ── CTA STRIP ── */
+    .cta-strip {
+      grid-column: 1 / -1;
+      background: linear-gradient(135deg, var(--blue-900) 0%, var(--blue-800) 100%);
+      border-radius: var(--radius);
+      padding: 36px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .cta-strip h2 {
+      font-size: clamp(18px, 3vw, 24px);
+      font-weight: 800;
+      color: var(--white);
+      max-width: 480px;
+    }
+    .cta-strip h2 span { color: #60a5fa; }
+    .cta-strip p {
+      font-size: 14px;
+      color: rgba(255,255,255,.7);
+      max-width: 480px;
+      margin-top: 6px;
+    }
+    .btn-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--blue-500);
+      color: var(--white);
+      padding: 14px 28px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background .2s, transform .15s;
+    }
+    .btn-cta:hover { background: var(--blue-600); transform: translateY(-2px); }
+    .price-tag {
+      background: rgba(255,255,255,.15);
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-size: 12px;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      text-align: center;
+      padding: 24px;
+      font-size: 12px;
+      color: var(--gray-500);
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes countUp { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+    .animated { animation: countUp .3s ease; }
+  </style>
+</head>
+<body>
+
+<!-- ── HERO ── -->
+<header class="hero">
+  <div class="badge">🦷 Free Tool for Dental Practices</div>
+  <h1>How Much Are Claim Denials <span>Costing You?</span></h1>
+  <p>Enter your practice numbers below. We'll calculate your exact revenue loss from insurance denials — and show you what automation can recover.</p>
+  <div class="stat-row">
+    <div class="stat"><div class="stat-num">15%</div><div class="stat-label">Avg dental denial rate</div></div>
+    <div class="stat"><div class="stat-num">71%</div><div class="stat-label">Practices struggle with denials</div></div>
+    <div class="stat"><div class="stat-num">$118K</div><div class="stat-label">Avg annual loss per practice</div></div>
+  </div>
+</header>
+
+<!-- ── MAIN GRID ── -->
+<main class="container">
+
+  <!-- LEFT: INPUTS -->
+  <div class="card">
+    <div class="card-title"><span class="icon">📝</span> Your Practice Numbers</div>
+
+    <div class="field">
+      <label for="claims">Monthly Claims Submitted</label>
+      <div class="input-wrap">
+        <input type="number" id="claims" min="0" max="10000" value="200" oninput="calc()" />
+      </div>
+      <div class="hint">Total claims sent to insurance each month</div>
+    </div>
+
+    <div class="field">
+      <label for="claimValue">Average Claim Value</label>
+      <div class="input-wrap has-prefix">
+        <span class="input-prefix">$</span>
+        <input type="number" id="claimValue" min="0" max="10000" value="650" oninput="calc()" />
+      </div>
+      <div class="hint">Average dollar value per claim submitted</div>
+    </div>
+
+    <div class="field">
+      <label for="denialRate">Current Denial Rate <span id="rateDisplay" style="color:var(--blue-600);font-weight:700;">15%</span></label>
+      <div class="slider-row">
+        <input type="range" id="denialRate" min="0" max="50" step="0.5" value="15" oninput="syncRange(this); calc();" />
+        <span class="range-value" id="rangeVal">15%</span>
+      </div>
+      <div class="hint">Industry average is 15% — adjust to match your practice</div>
+    </div>
+
+    <div class="field">
+      <label for="reworkHours">Hours Spent on Rework / Month</label>
+      <div class="input-wrap has-suffix">
+        <input type="number" id="reworkHours" min="0" max="500" value="20" oninput="calc()" />
+        <span class="input-suffix">hrs</span>
+      </div>
+      <div class="hint">Staff time spent re-filing and following up on denials</div>
+    </div>
+
+    <div class="field">
+      <label for="hourlyRate">Staff Hourly Rate</label>
+      <div class="input-wrap has-prefix">
+        <span class="input-prefix">$</span>
+        <input type="number" id="hourlyRate" min="0" max="200" value="22" oninput="calc()" />
+      </div>
+      <div class="hint">Average hourly cost including wages + burden</div>
+    </div>
+  </div>
+
+  <!-- RIGHT: RESULTS -->
+  <div class="card results-card" id="resultsCard">
+    <div class="card-title"><span class="icon">📊</span> Your Revenue Impact</div>
+
+    <div class="metric">
+      <span class="metric-label">Monthly denied claims</span>
+      <span class="metric-value red" id="r-deniedCount">30</span>
+    </div>
+    <div class="metric">
+      <span class="metric-label">Monthly revenue lost</span>
+      <span class="metric-value red" id="r-monthlyLost">$0</span>
+    </div>
+    <div class="metric">
+      <span class="metric-label">Annual revenue lost</span>
+      <span class="metric-value red" id="r-annualLost">$0</span>
+    </div>
+    <div class="metric">
+      <span class="metric-label">Staff cost wasted / mo</span>
+      <span class="metric-value red" id="r-staffCost">$0</span>
+    </div>
+
+    <div class="total-impact" id="totalImpactBox">
+      <div class="label">⚠️ Total Annual Impact</div>
+      <div class="amount" id="r-totalImpact">$0</div>
+      <div class="sublabel">Revenue lost + staff time wasted annually</div>
+    </div>
+
+    <div class="recovery-box">
+      <div class="label">✅ Automation Recovery Potential</div>
+      <div class="amount" id="r-recovery">$0</div>
+      <div class="sublabel">What you'd recover cutting denials 50% with AI</div>
+    </div>
+
+    <!-- EMAIL GATE -->
+    <div class="gate-section" id="emailGate">
+      <h3>📄 Download Your Full RCM Report</h3>
+      <p>Get a detailed PDF with your denial analysis, industry benchmarks, and a step-by-step automation roadmap.</p>
+      <input type="email" id="emailInput" placeholder="your@email.com" />
+      <button class="btn btn-white" onclick="captureEmail()">Send Me the Free Report →</button>
+      <a class="btn-success" id="successBtn" href="#" download>✓ Report Ready — Click to Download</a>
+    </div>
+  </div>
+
+  <!-- FULL-WIDTH CTA STRIP -->
+  <div class="cta-strip">
+    <div>
+      <h2>Ready to Stop Leaving <span>$50K+ on the Table?</span></h2>
+      <p>The Dental AI Starter Kit shows you exactly how to implement automated insurance verification, denial prevention, and RCM workflows — step by step.</p>
+    </div>
+    <a class="btn-cta" href="http://ssckc4c888sco4sksoosso0o.142.93.182.236.sslip.io/" target="_blank" rel="noopener">
+      Get the Dental AI Starter Kit
+      <span class="price-tag">$97</span>
+      →
+    </a>
+  </div>
+
+</main>
+
+<footer>
+  <p>© 2026 Practice Edge · Free tools for forward-thinking dental practices</p>
+</footer>
+
+<!-- ── HIDDEN: PDF REPORT TEMPLATE (generated as Blob) ── -->
+<script>
+  /* ──────────────────────────────────────────────
+     CALCULATOR LOGIC
+  ────────────────────────────────────────────── */
+  function fmt(n) {
+    return '$' + Math.round(n).toLocaleString('en-US');
+  }
+
+  function syncRange(el) {
+    document.getElementById('rangeVal').textContent = el.value + '%';
+    document.getElementById('rateDisplay').textContent = el.value + '%';
+  }
+
+  function calc() {
+    const claims     = parseFloat(document.getElementById('claims').value)      || 0;
+    const claimVal   = parseFloat(document.getElementById('claimValue').value)  || 0;
+    const rate       = parseFloat(document.getElementById('denialRate').value)   || 0;
+    const hours      = parseFloat(document.getElementById('reworkHours').value)  || 0;
+    const hourly     = parseFloat(document.getElementById('hourlyRate').value)   || 0;
+
+    const deniedCount   = claims * (rate / 100);
+    const monthlyLost   = deniedCount * claimVal;
+    const annualLost    = monthlyLost * 12;
+    const staffCostMo   = hours * hourly;
+    const totalImpact   = annualLost + (staffCostMo * 12);
+    const recovery      = totalImpact * 0.50;
+
+    setVal('r-deniedCount',  Math.round(deniedCount).toLocaleString());
+    setVal('r-monthlyLost',  fmt(monthlyLost));
+    setVal('r-annualLost',   fmt(annualLost));
+    setVal('r-staffCost',    fmt(staffCostMo));
+    setVal('r-totalImpact',  fmt(totalImpact));
+    setVal('r-recovery',     fmt(recovery));
+
+    // Store for PDF
+    window._calcResults = { claims, claimVal, rate, hours, hourly,
+      deniedCount, monthlyLost, annualLost, staffCostMo, totalImpact, recovery };
+  }
+
+  function setVal(id, val) {
+    const el = document.getElementById(id);
+    if (el.textContent !== val) {
+      el.textContent = val;
+      el.classList.remove('animated');
+      void el.offsetWidth; // reflow
+      el.classList.add('animated');
+    }
+  }
+
+  /* ──────────────────────────────────────────────
+     EMAIL CAPTURE + PDF GENERATION
+  ────────────────────────────────────────────── */
+  function captureEmail() {
+    const email = document.getElementById('emailInput').value.trim();
+    if (!email || !email.includes('@')) {
+      document.getElementById('emailInput').style.border = '2px solid #ef4444';
+      return;
+    }
+    document.getElementById('emailInput').style.border = '';
+
+    const r = window._calcResults || {};
+
+    // 1. Log to console
+    console.log('[Practice Edge RCM Calculator] Email captured:', { email, results: r });
+
+    // 2. Persist to localStorage
+    const leads = JSON.parse(localStorage.getItem('rcm_leads') || '[]');
+    leads.push({ email, timestamp: new Date().toISOString(), results: r });
+    localStorage.setItem('rcm_leads', JSON.stringify(leads));
+
+    // 3. Generate PDF report as a Blob and trigger download
+    const pdfHtml = buildReportHtml(email, r);
+    const blob = new Blob([pdfHtml], { type: 'text/html' });
+    const url = URL.createObjectURL(blob);
+    document.getElementById('successBtn').href = url;
+    document.getElementById('successBtn').download = 'Practice-Edge-RCM-Report.html';
+    document.getElementById('successBtn').classList.add('visible');
+    document.getElementById('emailInput').style.display = 'none';
+    document.querySelector('.gate-section button').style.display = 'none';
+    document.querySelector('.gate-section h3').textContent = '✓ Report Ready!';
+    document.querySelector('.gate-section p').textContent = 'Your personalized RCM analysis is below. Open in a browser and print to PDF.';
+  }
+
+  function buildReportHtml(email, r) {
+    const fmt2 = n => '$' + Math.round(n).toLocaleString('en-US');
+    const today = new Date().toLocaleDateString('en-US', { year:'numeric', month:'long', day:'numeric' });
+    return `<!DOCTYPE html>
+<html><head><meta charset="UTF-8">
+<title>Practice Edge RCM Report</title>
+<style>
+  body{font-family:Arial,sans-serif;max-width:700px;margin:40px auto;padding:20px;color:#111;}
+  h1{color:#1e4d8c;} h2{color:#1a3a5c;border-bottom:2px solid #dbeafe;padding-bottom:8px;}
+  .metric{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #e5e7eb;}
+  .red{color:#ef4444;font-weight:700;} .green{color:#16a34a;font-weight:700;}
+  .highlight{background:#dbeafe;border-radius:8px;padding:16px;margin:20px 0;}
+  .cta{background:#1e4d8c;color:#fff;padding:20px;border-radius:8px;text-align:center;margin-top:30px;}
+  .cta a{color:#60a5fa;font-weight:700;}
+  .footer{text-align:center;color:#6b7280;font-size:12px;margin-top:30px;}
+</style>
+</head><body>
+<h1>🦷 Practice Edge — Personalized RCM Denial Report</h1>
+<p>Prepared for: <strong>${email}</strong> &nbsp;|&nbsp; Date: ${today}</p>
+<h2>Your Practice Inputs</h2>
+<div class="metric"><span>Monthly Claims Submitted</span><span>${Math.round(r.claims||0).toLocaleString()}</span></div>
+<div class="metric"><span>Average Claim Value</span><span>${fmt2(r.claimVal||0)}</span></div>
+<div class="metric"><span>Current Denial Rate</span><span>${r.rate||0}%</span></div>
+<div class="metric"><span>Rework Hours/Month</span><span>${r.hours||0} hrs</span></div>
+<div class="metric"><span>Staff Hourly Rate</span><span>${fmt2(r.hourly||0)}</span></div>
+<h2>Your Revenue Impact Analysis</h2>
+<div class="metric"><span>Monthly Denied Claims</span><span class="red">${Math.round(r.deniedCount||0).toLocaleString()} claims</span></div>
+<div class="metric"><span>Monthly Revenue Lost</span><span class="red">${fmt2(r.monthlyLost||0)}</span></div>
+<div class="metric"><span>Annual Revenue Lost</span><span class="red">${fmt2(r.annualLost||0)}</span></div>
+<div class="metric"><span>Staff Cost Wasted / Month</span><span class="red">${fmt2(r.staffCostMo||0)}</span></div>
+<div class="highlight"><strong style="font-size:20px;">Total Annual Impact: <span class="red">${fmt2(r.totalImpact||0)}</span></strong><br><small>This is the combined revenue loss and staff cost wasted on denials annually.</small></div>
+<h2>Your Automation Opportunity</h2>
+<div class="highlight"><strong style="font-size:18px;">💚 Recovery Potential with 50% Denial Reduction: <span class="green">${fmt2(r.recovery||0)}/year</span></strong><br><small>Practices using AI-powered insurance verification and denial prevention tools achieve 40–60% denial rate reductions within 90 days.</small></div>
+<h2>Industry Benchmarks</h2>
+<div class="metric"><span>Industry Average Denial Rate</span><span>15%</span></div>
+<div class="metric"><span>Top-Performing Practices</span><span>&lt; 5%</span></div>
+<div class="metric"><span>Time to Resolve a Denial (avg)</span><span>45 days</span></div>
+<div class="metric"><span>Denials Never Resubmitted</span><span>~35%</span></div>
+<div class="metric"><span>Practices Using AI Verification</span><span>&lt; 12%</span></div>
+<h2>Recommended Action Plan</h2>
+<ol style="line-height:2.2;">
+  <li><strong>Audit your top denial reasons</strong> — most practices have 3–5 root causes driving 80% of denials.</li>
+  <li><strong>Implement real-time eligibility verification</strong> — check coverage before the patient sits in the chair.</li>
+  <li><strong>Automate denial tracking</strong> — no more spreadsheets; use AI to flag aging claims automatically.</li>
+  <li><strong>Train front desk on pre-auth workflows</strong> — proactive authorization = fewer surprise denials.</li>
+  <li><strong>Measure and report weekly</strong> — denial rate is a KPI, treat it like production numbers.</li>
+</ol>
+<div class="cta">
+  <p style="font-size:18px;font-weight:700;color:#fff;">Ready to implement this in your practice?</p>
+  <p style="color:rgba(255,255,255,.8);">The <strong>Dental AI Starter Kit</strong> walks you through the exact tools, workflows, and prompts to cut denials by 50% — step by step.</p>
+  <p style="margin-top:12px;"><a href="http://ssckc4c888sco4sksoosso0o.142.93.182.236.sslip.io/">Get the Dental AI Starter Kit — $97 →</a></p>
+</div>
+<p class="footer">© 2026 Practice Edge · This report was generated by the free RCM Denial Calculator at practiceaiedge.com</p>
+</body></html>`;
+  }
+
+  // ── INIT ──
+  calc();
+</script>
+
+</body>
+</html>
